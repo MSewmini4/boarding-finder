@@ -1,5 +1,24 @@
 # USJ Boarding Finder
 
+Admin-verified boarding house finder for USJ students.
+
+## Problem
+Boarding information is scattered and hard to trust. Listings here are
+checked by an admin before approval.
+
+## User roles
+- Student: search approved listings, send inquiries, write reviews
+- Owner: manage their own listings and reply to inquiries
+- Admin: approve or reject listings and manage users
+
+## Usage
+1. Register as a student or boarding owner, then log in.
+2. The admin opens **Listings** to approve or reject pending places.
+3. The admin opens **Users** to search, change roles or delete accounts.
+
+## Technologies
+HTML, CSS, JavaScript, Bootstrap, PHP, MySQL, Git and GitHub
+
 ## Setup (XAMPP)
 1. Copy the `boarding-finder` folder into `htdocs`.
 2. Start Apache and MySQL.
