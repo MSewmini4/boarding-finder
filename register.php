@@ -1,13 +1,14 @@
 <?php
 require 'includes/auth.php';
 $errors = [];
-$name = $email = '';
+$name = $email = $phone = '';
 $role = 'student';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $name     = trim($_POST['name'] ?? '');
     $email    = trim($_POST['email'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm  = $_POST['confirm'] ?? '';
     $role     = $_POST['role'] ?? '';
@@ -18,11 +19,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($password !== $confirm) $errors[] = 'Passwords do not match.';
     if (!in_array($role, ['student', 'owner'], true)) $errors[] = 'Choose a valid role.';
 
+    if (($role === 'owner' || $phone !== '') && !preg_match('/^0\d{9}$/', $phone)) $errors[] = 'Enter a 10-digit phone number.';
     if (!$errors) {
         try {
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $conn->prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
-            $stmt->bind_param('ssss', $name, $email, $hash, $role);
+            $stmt = $conn->prepare('INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, ?)');
+            $stmt->bind_param('ssssss', $name, $email, $phone, $hash, $role);
             $stmt->execute();
             flash('Account created. Please log in.');
             redirect('/login.php');
@@ -41,6 +43,7 @@ require 'includes/header.php';
     <?= csrf_field() ?>
     <input class="form-control mb-2" name="name" placeholder="Name" maxlength="100" value="<?= e($name) ?>" required>
     <input class="form-control mb-2" type="email" name="email" placeholder="Email" value="<?= e($email) ?>" required>
+    <input class="form-control mb-2" type="tel" name="phone" placeholder="Phone (required for owners)" pattern="0[0-9]{9}" maxlength="10" value="<?= e($phone) ?>">
     <input class="form-control mb-2" type="password" name="password" placeholder="Password (8+ characters)" minlength="8" required>
     <input class="form-control mb-2" type="password" name="confirm" placeholder="Confirm password" required>
     <select class="form-select mb-3" name="role">
