@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $filter = $_GET['status'] ?? 'pending';
 if (!in_array($filter, ['pending', 'approved', 'rejected'], true)) $filter = 'pending';
-$stmt = $conn->prepare('SELECT l.*, u.name AS owner, u.email FROM listings l
+$stmt = $conn->prepare('SELECT l.*, u.name AS owner, u.email, u.phone FROM listings l
     JOIN users u ON u.id = l.owner_id WHERE l.status = ? ORDER BY l.created_at DESC');
 $stmt->bind_param('s', $filter);
 $stmt->execute();
@@ -40,7 +40,7 @@ require '../includes/header.php';
     <td><?= e($r['title']) ?><div class="small text-muted"><?= e($r['description']) ?></div></td>
     <td><?= e($r['address']) ?></td>
     <td><?= e($r['price']) ?></td>
-    <td><?= e($r['owner']) ?><div class="small"><?= e($r['email']) ?></div></td>
+    <td><?= e($r['owner']) ?><div class="small"><?= e($r['email']) ?></div><div class="small"><?= e($r['phone']) ?></div></td>
     <td>
       <form method="post" class="d-flex gap-1">
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
